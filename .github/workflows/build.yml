@@ -9,6 +9,16 @@ jobs:
         with:
           channel: 'stable'
       - run: flutter create . --project-name tazkeer_al_ilaj
+      - name: Configure Android Gradle
+        run: |
+          python3 -c '
+          p = "android/app/build.gradle.kts"
+          s = open(p).read()
+          s = s.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 37")
+          s = s.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true")
+          s += "\ndependencies {\n    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.4\")\n}\n"
+          open(p, "w").write(s)
+          '
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
