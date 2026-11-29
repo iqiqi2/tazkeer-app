@@ -9,19 +9,17 @@ jobs:
         with:
           channel: 'stable'
       - run: flutter create . --project-name tazkeer_al_ilaj
-      - name: Configure Android Gradle
+      - name: Fix Gradle Settings
         run: |
-          python3 -c '
-          p = "android/app/build.gradle.kts"
-          s = open(p).read()
-          s = s.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 37")
-          s = s.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true")
-          s += "\ndependencies {\n    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.4\")\n}\n"
-          open(p, "w").write(s)
-          '
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/g' android/app/build.gradle.kts
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts
+          sed -i 's/sourceCompatibility = JavaVersion.VERSION_11/sourceCompatibility = JavaVersion.VERSION_17\n        isCoreLibraryDesugaringEnabled = true/g' android/app/build.gradle.kts
+          sed -i 's/targetCompatibility = JavaVersion.VERSION_11/targetCompatibility = JavaVersion.VERSION_17/g' android/app/build.gradle.kts
+          sed -i 's/jvmTarget = JavaVersion.VERSION_11.toString()/jvmTarget = "17"/g' android/app/build.gradle.kts
+          echo 'dependencies { coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4") }' >> android/app/build.gradle.kts
       - run: flutter pub get
-      - run: flutter build apk --release
+      - run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
           name: tazkeer-app-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
